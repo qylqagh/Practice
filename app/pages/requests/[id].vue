@@ -1,169 +1,80 @@
 <script setup lang="ts">
-import type { ApiRequest, ApiStatus, ApiPriority } from '~/types/api'
-
-definePageMeta({ layout: 'default' })
+import type { RequestDTO, Status, Priority } from '../../../shared/types'
+definePageMeta({ layout: 'default', middleware: 'auth' })
 const route = useRoute()
-const newComment = ref('')
+const { user } = useSession()
 const uiStore = useRequestUiStore()
-
-const { data: request, pending, error, refresh } = await useFetch<ApiRequest>('/api/requests/' + route.params.id, {
-  onResponseError({ response }) {
-    if (response.status === 404) error.value = createError({ statusCode: 404, message: 'Заявка не найдена' })
-    else if (response.status >= 500) error.value = createError({ statusCode: 500, message: 'Ошибка сервера' })
-  }
-})
-
-// Изменение статуса (с правильным rollback через refresh)
-const changeStatus = async (newStatus: ApiStatus) => {
+const newComment = ref('')
+const isAssignedAgent = computed(() => user.value?.role === 'agent' && request.value?.assignee?.id === user.value?.id)
+const canWork = computed(() => ['operator', 'admin'].includes(user.value?.role || '') || isAssignedAgent.value)
+const canAssign = computed(() => ['operator', 'admin'].includes(user.value?.role || ''))
+const canDelete = computed(() => ['operator', 'admin'].includes(user.value?.role || '') || (user.value?.role === 'client' && request.value?.status !== 'approved'))
+const { data: request, pending, error, refresh } = await useFetch<RequestDTO>('/api/requests/' + route.params.id)
+const { data: users } = await useFetch('/api/users?forAssignee=true', { immediate: canAssign.value })
+const changeStatus = async (s: Status) => {
   if (!request.value) return
-  const oldStatus = request.value.status
-  if (oldStatus === newStatus) return // не делаем ничего, если статус тот же
-  
-  request.value.status = newStatus // Optimistic update
-  
-  try {
-    await $fetch('/api/requests/' + request.value.id, { 
-      method: 'PATCH', 
-      body: { status: newStatus } 
-    })
-    uiStore.setLastChange(request.value, 'status', oldStatus)
-  } catch (e: any) {
-    // Rollback: перезагружаем актуальные данные с сервера
-    await refresh()
-    alert('Ошибка: ' + (e.data?.message || 'Не удалось изменить статус'))
-  }
+  const old = request.value.status; request.value.status = s
+  try { await $fetch('/api/requests/' + request.value.id, { method: 'PATCH', body: { status: s } }); uiStore.setLastChange(request.value, 'status', old) }
+  catch (e: any) { await refresh(); alert(e.data?.message || 'Ошибка') }
 }
-
-// Изменение исполнителя
-const changeAssignee = async (newAssignee: string) => {
+const changePriority = async (p: Priority) => {
   if (!request.value) return
-  const oldAssignee = request.value.assignee
-  request.value.assignee = newAssignee
-  
-  try {
-    await $fetch('/api/requests/' + request.value.id, { 
-      method: 'PATCH', 
-      body: { assignee: newAssignee } 
-    })
-  } catch (e: any) {
-    await refresh()
-    alert('Ошибка при смене исполнителя')
-  }
+  const old = request.value.priority; request.value.priority = p
+  try { await $fetch('/api/requests/' + request.value.id, { method: 'PATCH', body: { priority: p } }); uiStore.setLastChange(request.value, 'priority', old) }
+  catch (e: any) { await refresh(); alert(e.data?.message || 'Ошибка') }
 }
-
-// Добавление комментария
+const changeAssignee = async (id: string) => {
+  if (!request.value) return
+  try { await $fetch('/api/requests/' + request.value.id, { method: 'PATCH', body: { assigneeId: id || null } }); await refresh() }
+  catch (e: any) { await refresh(); alert(e.data?.message || 'Ошибка') }
+}
+const remove = async () => {
+  if (!request.value || !confirm('Удалить заявку «' + request.value.circleName + '»?')) return
+  try { await $fetch('/api/requests/' + request.value.id, { method: 'DELETE' }); navigateTo('/requests') }
+  catch (e: any) { alert(e.data?.message || 'Ошибка') }
+}
 const addComment = async () => {
   if (!newComment.value.trim() || !request.value) return
-  const text = newComment.value
-  newComment.value = ''
-  
-  try {
-    const comment = await $fetch('/api/requests/' + request.value.id + '/comments', { 
-      method: 'POST', 
-      body: { text, author: 'Родитель' } 
-    })
-    request.value.comments.push(comment)
-  } catch (e: any) {
-    newComment.value = text
-    alert('Ошибка при добавлении комментария')
-  }
+  const text = newComment.value; newComment.value = ''
+  try { const c = await $fetch('/api/requests/' + request.value.id + '/comments', { method: 'POST', body: { text } }); request.value.comments.push(c as any) }
+  catch (e: any) { newComment.value = text; alert(e.data?.message || 'Ошибка') }
 }
-
-const retry = () => { error.value = null; refresh() }
 </script>
-
 <template>
   <div>
-    <div v-if="error" class="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-      <p class="text-red-600 font-semibold mb-4">⚠️ {{ error.message }}</p>
-      <button @click="retry" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition">🔄 Повторить</button>
-    </div>
-
-    <div v-else-if="pending" class="animate-pulse">
-      <div class="h-8 bg-slate-200 rounded w-1/4 mb-4"></div>
-      <div class="bg-white p-6 rounded-xl shadow-sm mb-8"><div class="h-10 bg-slate-200 rounded w-3/4 mb-4"></div></div>
-    </div>
-
+    <div v-if="error" class="bg-red-50 border border-red-200 rounded-xl p-6 text-center"><p class="text-red-600 font-semibold mb-4">{{ error.message }}</p><button @click="refresh()" class="bg-red-600 text-white px-6 py-2 rounded-lg">🔄 Повторить</button></div>
+    <div v-else-if="pending" class="animate-pulse"><div class="h-8 bg-slate-200 rounded w-1/4 mb-4"></div><div class="bg-white p-6 rounded-xl h-40"></div></div>
     <div v-else-if="request" class="max-w-4xl">
-      <NuxtLink to="/requests" class="text-blue-600 hover:underline mb-4 inline-block">← Назад к списку</NuxtLink>
-      
+      <div class="flex justify-between items-center mb-4">
+        <NuxtLink to="/requests" class="text-blue-600 hover:underline">← Назад к списку</NuxtLink>
+        <button v-if="canDelete" @click="remove" class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700">🗑 Удалить</button>
+      </div>
       <div class="bg-white p-6 rounded-xl shadow-sm mb-8">
-        <div class="flex justify-between items-start mb-4 flex-wrap gap-4">
+        <div class="flex justify-between items-start flex-wrap gap-4">
           <div>
             <h1 class="text-3xl font-bold text-slate-800">{{ request.circleName }}</h1>
-            <p class="text-slate-500 mt-1">👤 {{ request.childName }}, {{ request.childAge }} лет | 🎯 {{ request.direction }}</p>
+            <p class="text-slate-500 mt-1">👤 {{ request.customer.name }}, {{ request.customer.age }} лет | {{ request.category.icon }} {{ request.category.name }}</p>
+            <p class="text-xs text-slate-400 font-mono mt-2">ID: {{ request.id }}</p>
           </div>
-          <div class="flex flex-col items-end gap-2">
-            <PriorityBadge :priority="request.priority" />
-          </div>
+          <StatusBadge :status="request.status" />
         </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 pt-6 border-t border-slate-100">
-          <div>
-            <label class="block text-sm font-semibold text-slate-600 mb-1">Статус заявки</label>
-            <select :value="request.status" @change="changeStatus(($event.target as HTMLSelectElement).value as ApiStatus)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
-              <option value="new">Новая</option>
-              <option value="in_progress">На рассмотрении</option>
-              <option value="approved">Одобрена</option>
-              <option value="rejected">Отклонена</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-600 mb-1">Исполнитель</label>
-            <select :value="request.assignee || 'Не назначен'" @change="changeAssignee(($event.target as HTMLSelectElement).value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
-              <option value="Не назначен">Не назначен</option>
-              <option value="Менеджер А">Менеджер А</option>
-              <option value="Менеджер Б">Менеджер Б</option>
-              <option value="Администратор">Администратор</option>
-            </select>
-          </div>
-        </div>
-        <p class="text-sm text-slate-400 mt-4">📅 Дата создания: {{ request.createdAt }}</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div class="bg-white p-6 rounded-xl shadow-sm">
-          <h2 class="text-xl font-bold text-slate-800 mb-6">История заявки</h2>
-          <div class="relative border-l-2 border-slate-200 ml-3 space-y-6">
-            <div class="ml-6 relative">
-              <div class="absolute -left-[31px] bg-blue-500 w-4 h-4 rounded-full border-4 border-white"></div>
-              <p class="font-semibold text-slate-800">Заявка создана</p>
-              <p class="text-sm text-slate-500">{{ request.createdAt }}</p>
-            </div>
-            <div v-if="request.status !== 'new'" class="ml-6 relative">
-              <div class="absolute -left-[31px] bg-yellow-500 w-4 h-4 rounded-full border-4 border-white"></div>
-              <p class="font-semibold text-slate-800">Начато рассмотрение</p>
-            </div>
-            <div v-if="request.status === 'approved' || request.status === 'rejected'" class="ml-6 relative">
-              <div :class="['absolute -left-[31px] w-4 h-4 rounded-full border-4 border-white', request.status === 'approved' ? 'bg-green-500' : 'bg-red-500']"></div>
-              <p class="font-semibold text-slate-800">{{ request.status === 'approved' ? 'Заявка одобрена' : 'Заявка отклонена' }}</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl shadow-sm">
-          <h2 class="text-xl font-bold text-slate-800 mb-6">Комментарии</h2>
-          <div class="space-y-4 mb-6 max-h-64 overflow-y-auto">
-            <div v-if="request.comments.length === 0" class="text-slate-400 text-center py-4">Комментариев пока нет</div>
-            <div v-for="comment in request.comments" :key="comment.id" class="bg-slate-50 p-4 rounded-lg">
-              <div class="flex justify-between items-center mb-2">
-                <span class="font-semibold text-slate-700">{{ comment.author }}</span>
-                <span class="text-xs text-slate-400">{{ comment.date }}</span>
-              </div>
-              <p class="text-slate-600 text-sm">{{ comment.text }}</p>
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <input v-model="newComment" @keyup.enter="addComment" placeholder="Написать комментарий..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
-            <button @click="addComment" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition">Отправить</button>
-          </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-100">
+          <div v-if="canWork"><label class="block text-sm font-semibold text-slate-600 mb-1">Статус</label>
+            <select :value="request.status" @change="changeStatus(($event.target as HTMLSelectElement).value as Status)" class="w-full border border-slate-300 rounded-lg px-3 py-2"><option value="new">Новая</option><option value="in_progress">На рассмотрении</option><option value="approved">Одобрена</option><option value="rejected">Отклонена</option></select></div>
+          <div v-if="canWork"><label class="block text-sm font-semibold text-slate-600 mb-1">Приоритет</label>
+            <select :value="request.priority" @change="changePriority(($event.target as HTMLSelectElement).value as Priority)" class="w-full border border-slate-300 rounded-lg px-3 py-2"><option value="high">Высокий</option><option value="medium">Средний</option><option value="low">Низкий</option></select></div>
+          <div v-if="canAssign"><label class="block text-sm font-semibold text-slate-600 mb-1">Исполнитель</label>
+            <select :value="request.assignee?.id || ''" @change="changeAssignee(($event.target as HTMLSelectElement).value)" class="w-full border border-slate-300 rounded-lg px-3 py-2"><option value="">Не назначен</option><option v-for="u in users" :key="u.id" :value="u.id" :disabled="!u.active">{{ u.name }}{{ !u.active ? ' (' + (u.inactiveReason || 'деактивирован') + ')' : '' }}</option></select></div>
         </div>
       </div>
-    </div>
-
-    <div v-else class="text-center py-12">
-      <h2 class="text-2xl font-bold text-slate-800">Заявка не найдена</h2>
-      <NuxtLink to="/requests" class="text-blue-600 hover:underline mt-4 inline-block">Вернуться к списку</NuxtLink>
+      <div class="bg-white p-6 rounded-xl shadow-sm">
+        <h2 class="text-xl font-bold text-slate-800 mb-6">Комментарии</h2>
+        <div class="space-y-4 mb-6 max-h-64 overflow-y-auto">
+          <div v-if="!request.comments.length" class="text-slate-400 text-center py-4">Комментариев пока нет</div>
+          <div v-for="c in request.comments" :key="c.id" class="bg-slate-50 p-4 rounded-lg"><div class="flex justify-between mb-2"><span class="font-semibold text-slate-700">{{ c.author.name }}</span><span class="text-xs text-slate-400">{{ String(c.createdAt).slice(0, 10) }}</span></div><p class="text-slate-600 text-sm">{{ c.text }}</p></div>
+        </div>
+        <div class="flex gap-2"><input v-model="newComment" @keyup.enter="addComment" placeholder="Написать комментарий..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2"><button @click="addComment" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700">Отправить</button></div>
+      </div>
     </div>
   </div>
 </template>

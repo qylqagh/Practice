@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  client
+  operator
+  agent
+  admin
+}
+
+enum Status {
+  new
+  in_progress
+  approved
+  rejected
+}
+
+enum Priority {
+  low
+  medium
+  high
+}
+
+model User {
+  id             String    @id @default(cuid())
+  login          String    @unique
+  password       String
+  name           String
+  role           Role      @default(client)
+  active         Boolean   @default(true)
+  inactiveReason String?
+  customer       Customer[]
+  assigned       Request[] @relation("assignee")
+  comments       Comment[]
+  sessions       Session[]
+}
+
+model Customer {
+  id       String    @id @default(cuid())
+  name     String
+  age      Int
+  userId   String
+  user     User      @relation(fields: [userId], references: [id])
+  requests Request[]
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  icon     String
+  requests Request[]
+}
+
+model Request {
+  id         String    @id @default(cuid())
+  circleName String
+  status     Status    @default(new)
+  priority   Priority  @default(low)
+  createdAt  DateTime  @default(now())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id])
+  categoryId String
+  category   Category  @relation(fields: [categoryId], references: [id])
+  assigneeId String?
+  assignee   User?     @relation("assignee", fields: [assigneeId], references: [id])
+  comments   Comment[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  text      String
+  createdAt DateTime @default(now())
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  requestId String
+  request   Request  @relation(fields: [requestId], references: [id])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}

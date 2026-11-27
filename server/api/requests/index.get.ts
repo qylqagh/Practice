@@ -1,21 +1,31 @@
-import { mockRequests } from '../../../app/server/utils/db'
-
-export default defineEventHandler((event) => {
-  const query = getQuery(event)
-  const search = (query.search as string)?.toLowerCase() || ''
-  const status = query.status as string || 'all'
-  const priority = query.priority as string || 'all'
-  const page = Number(query.page) || 1
-  const limit = Number(query.limit) || 6
-
-  let filtered = mockRequests.filter(req => {
-    const matchSearch = !search || req.circleName.toLowerCase().includes(search) || req.childName.toLowerCase().includes(search)
-    const matchStatus = status === 'all' || req.status === status
-    const matchPriority = priority === 'all' || req.priority === priority
-    return matchSearch && matchStatus && matchPriority
+import { prisma } from '../../utils/prisma'
+import { requireUser } from '../../utils/auth'
+export default defineEventHandler(async (event) => {
+  const u = await requireUser(event)
+  const q = getQuery(event)
+  const search = String(q.search || '').toLowerCase()
+  const page = Number(q.page) || 1
+  const limit = Number(q.limit) || 6
+  const where: any = {}
+  if (u.role === 'client') {
+    const children = Array.isArray(u.customer) ? u.customer : []
+    where.customerId = { in: children.map(c => c.id) }
+  }
+  if (q.status && q.status !== 'all') where.status = q.status
+  if (q.priority && q.priority !== 'all') where.priority = q.priority
+  if (search) where.OR = [
+    { circleName: { contains: search, mode: 'insensitive' } },
+    { customer: { name: { contains: search, mode: 'insensitive' } } },
+  ]
+  const total = await prisma.request.count({ where })
+  const data = await prisma.request.findMany({
+    where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit,
+    include: {
+      category: true,
+      assignee: { select: { id: true, name: true } },
+      customer: { select: { id: true, name: true, age: true } },
+      comments: { include: { author: { select: { id: true, name: true, role: true } } }, orderBy: { createdAt: 'asc' } },
+    },
   })
-
-  const total = filtered.length
-  const start = (page - 1) * limit
-  return { data: filtered.slice(start, start + limit), total, page, limit }
+  return { data, total, page, limit }
 })

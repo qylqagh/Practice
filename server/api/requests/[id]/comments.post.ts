@@ -1,20 +1,12 @@
-import { mockRequests } from '../../../../app/server/utils/db'
-
+import { prisma } from '../../../utils/prisma'
+import { requireUser, assertRequestAccess } from '../../../utils/auth'
+import { commentSchema } from '../../../../shared/utils/schemas'
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id')
-  const body = await readBody(event)
-  const request = mockRequests.find(r => r.id === id)
-
-  if (!request) throw createError({ statusCode: 404, message: 'Заявка не найдена' })
-  if (!body.text) throw createError({ statusCode: 400, message: 'Текст комментария обязателен' })
-
-  const newComment = {
-    id: Date.now().toString(),
-    author: body.author || 'Родитель',
-    text: body.text,
-    date: new Date().toISOString().split('T')[0]
-  }
-
-  request.comments.push(newComment)
-  return newComment
+  const u = await requireUser(event)
+  const parsed = commentSchema.safeParse(await readBody(event))
+  if (!parsed.success) throw createError({ statusCode: 422, message: 'Комментарий не может быть пустым' })
+  const req = await prisma.request.findUnique({ where: { id: getRouterParam(event, 'id') } })
+  if (!req) throw createError({ statusCode: 404, message: 'Заявка не найдена' })
+  await assertRequestAccess(u, req)
+  return prisma.comment.create({ data: { text: parsed.data.text, authorId: u.id, requestId: req.id }, include: { author: { select: { id: true, name: true, role: true } } } })
 })
