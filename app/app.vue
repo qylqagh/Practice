@@ -1,13 +1,12 @@
 <script setup>
 const preferencesStore = usePreferencesStore()
-onMounted(() => {
-  preferencesStore.loadFromStorage()
-})
+onMounted(() => { preferencesStore.loadFromStorage() })
 </script>
-
 <template>
-  <NuxtLayout>
-    <NuxtPage />
+  <div>
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
     <UndoToast />
-  </NuxtLayout>
+  </div>
 </template>

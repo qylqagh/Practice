@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'default', middleware: 'auth' })
 const { user } = useSession()
-const { data, pending } = await useFetch('/api/requests', { query: { limit: 100 } })
+const { data } = await useFetch('/api/requests', { query: { limit: 100 } })
 const rows = computed(() => data.value?.data || [])
 const count = (s: string) => rows.value.filter(r => r.status === s).length
 const stats = computed(() => ({ total: data.value?.total || 0, new: count('new'), prog: count('in_progress'), ok: count('approved'), no: count('rejected') }))
@@ -52,7 +52,7 @@ const maxBar = computed(() => Math.max(1, ...bars.value.map(b => b.n)))
         <h2 class="font-bold text-slate-800 mb-4">Последние заявки</h2>
         <div class="space-y-3">
           <NuxtLink v-for="r in recent" :key="r.id" :to="'/requests/' + r.id" class="flex justify-between items-center p-3 rounded-lg hover:bg-slate-50 border border-slate-100">
-            <div><p class="font-semibold text-slate-700">{{ r.circleName }}</p><p class="text-xs text-slate-400">{{ r.childName }} · {{ String(r.createdAt).slice(0, 10) }}</p></div>
+            <div><p class="font-semibold text-slate-700">{{ r.circleName }}</p><p class="text-xs text-slate-400">{{ r.customer.name }} · {{ String(r.createdAt).slice(0, 10) }}</p></div>
             <StatusBadge :status="r.status" />
           </NuxtLink>
         </div>

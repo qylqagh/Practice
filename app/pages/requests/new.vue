@@ -32,7 +32,7 @@ const submit = async () => {
         <div>
           <label class="block text-sm font-semibold text-slate-600 mb-1">Ребёнок</label>
           <div class="flex gap-2">
-            <select v-model="form.customerId" class="flex-1 border border-slate-300 rounded-lg px-3 py-2" required>
+            <select v-model="form.customerId" data-testid="child-select" class="flex-1 border border-slate-300 rounded-lg px-3 py-2" required>
               <option value="" disabled>Выберите ребёнка</option>
               <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }} ({{ c.age }} лет)</option>
             </select>
@@ -47,10 +47,10 @@ const submit = async () => {
             <button type="button" @click="showAddChild = false" class="bg-slate-300 px-3 py-1 rounded-lg text-sm">Отмена</button>
           </div>
         </div>
-        <div><label class="block text-sm font-semibold text-slate-600 mb-1">Название кружка</label><input v-model="form.circleName" class="w-full border border-slate-300 rounded-lg px-3 py-2" required></div>
-        <div><label class="block text-sm font-semibold text-slate-600 mb-1">Категория</label><select v-model="form.categoryId" class="w-full border border-slate-300 rounded-lg px-3 py-2" required><option value="" disabled>Выберите</option><option v-for="c in categories" :key="c.id" :value="c.id">{{ c.icon }} {{ c.name }}</option></select></div>
+        <div><label class="block text-sm font-semibold text-slate-600 mb-1">Название кружка</label><input v-model="form.circleName" data-testid="circle-input" placeholder="Название кружка" class="w-full border border-slate-300 rounded-lg px-3 py-2" required></div>
+        <div><label class="block text-sm font-semibold text-slate-600 mb-1">Категория</label><select v-model="form.categoryId" data-testid="category-select" class="w-full border border-slate-300 rounded-lg px-3 py-2" required><option value="" disabled>Выберите</option><option v-for="c in categories" :key="c.id" :value="c.id">{{ c.icon }} {{ c.name }}</option></select></div>
         <p v-if="errMsg" class="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 text-sm font-semibold">⚠️ {{ errMsg }}</p>
-        <button :disabled="loading" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50">{{ loading ? 'Создаём...' : 'Создать заявку' }}</button>
+        <button :disabled="loading" data-testid="create-submit" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50">{{ loading ? 'Создаём...' : 'Создать заявку' }}</button>
       </form>
       <div class="bg-white p-6 rounded-xl shadow-sm h-fit">
         <h2 class="font-bold text-slate-800 mb-4">Как это работает</h2>

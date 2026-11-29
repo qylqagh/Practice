@@ -1,11 +1,12 @@
 <script setup>
 const { user, logout, fetchMe } = useSession()
 const isMobileMenuOpen = ref(false)
-onMounted(() => { if (!user.value) fetchMe() })
+const hydrated = ref(false)
+onMounted(() => { hydrated.value = true; if (!user.value) fetchMe() })
 const roleNames = { client: 'Клиент', operator: 'Оператор', agent: 'Агент', admin: 'Админ' }
 </script>
 <template>
-  <div class="min-h-screen bg-slate-50">
+  <div class="min-h-screen bg-slate-50" :data-hydrated="hydrated">
     <header class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-50">
       <div class="font-bold">🎯 WorkFlow</div>
       <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="text-2xl">☰</button>
@@ -17,7 +18,7 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
         <NuxtLink to="/requests" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">📋 Заявки</NuxtLink>
         <NuxtLink v-if="user?.role === 'admin'" to="/users" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👥 Пользователи</NuxtLink>
         <NuxtLink to="/profile" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👤 Профиль</NuxtLink>
-        <button @click="logout" class="text-red-400 text-lg py-3 text-left">🚪 Выйти</button>
+        <button @click="logout" data-testid="logout" class="text-red-400 text-lg py-3 text-left">🚪 Выйти</button>
       </nav>
     </div>
     <div class="flex">
@@ -32,7 +33,7 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
         <div class="mt-auto pt-6 border-t border-slate-700">
           <p class="font-semibold">{{ user?.name }}</p>
           <p class="text-xs text-slate-400 mb-3">{{ roleNames[user?.role] || '' }}</p>
-          <button @click="logout" class="w-full bg-red-600/20 text-red-400 px-4 py-2 rounded-lg hover:bg-red-600/30 transition">🚪 Выйти</button>
+          <button @click="logout" data-testid="logout" class="w-full bg-red-600/20 text-red-400 px-4 py-2 rounded-lg hover:bg-red-600/30 transition">🚪 Выйти</button>
         </div>
       </aside>
       <main class="flex-1 md:ml-64 p-4 md:p-8"><slot /></main>

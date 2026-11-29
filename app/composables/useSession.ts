@@ -9,8 +9,9 @@ export const useSession = () => {
     user.value = await $fetch('/api/auth/login', { method: 'POST', body: { login, password } })
   }
   const logout = async () => {
-    await $fetch('/api/auth/logout', { method: 'POST' })
+    try { await $fetch('/api/auth/logout', { method: 'POST' }) } catch {}
     user.value = null
+    clearNuxtData()
     navigateTo('/login')
   }
   return { user, fetchMe, login, logout }

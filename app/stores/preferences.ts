@@ -1,22 +1,10 @@
-// Сохранение UI-настроек (local state)
+import { defineStore } from 'pinia'
+import { loadPrefs, savePrefs } from '../../shared/utils/prefs'
+const storage = () => (typeof window !== 'undefined' ? window.localStorage : null)
 export const usePreferencesStore = defineStore('preferences', {
-  state: () => ({
-    theme: 'light',
-    itemsPerPage: 6,
-  }),
+  state: () => ({ itemsPerPage: loadPrefs(storage()) }),
   actions: {
-    setItemsPerPage(count: number) {
-      this.itemsPerPage = count
-      // Сохраняем в localStorage
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('wf_items_per_page', String(count))
-      }
-    },
-    loadFromStorage() {
-      if (typeof window !== 'undefined') {
-        const saved = localStorage.getItem('wf_items_per_page')
-        if (saved) this.itemsPerPage = Number(saved)
-      }
-    }
-  }
+    setItemsPerPage(n: number) { this.itemsPerPage = n; savePrefs(storage(), n) },
+    loadFromStorage() { this.itemsPerPage = loadPrefs(storage()) },
+  },
 })

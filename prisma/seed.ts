@@ -17,7 +17,7 @@ async function main() {
   const operator = await mk('operator', 'Олег Смирнов', 'operator')
   const agent1 = await mk('agent1', 'Анна Петрова', 'agent')
   const agent2 = await mk('agent2', 'Борис Сидоров', 'agent')
-  const agent3 = await mk('agent3', 'Пётр Уволин', 'agent', { active: false, inactiveReason: 'уволен 01.10.2026' })
+  await mk('agent3', 'Пётр Уволин', 'agent', { active: false, inactiveReason: 'уволен 01.10.2026' })
   await mk('admin', 'Админ Системы', 'admin')
   const c1 = await prisma.customer.create({ data: { name: 'Алексей Иванов', age: 8, userId: client1.id } })
   const c2 = await prisma.customer.create({ data: { name: 'Елена Иванова', age: 6, userId: client1.id } })
