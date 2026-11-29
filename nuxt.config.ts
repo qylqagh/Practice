@@ -1,10 +1,20 @@
+import { ARTICLES } from './shared/content/articles'
 export default defineNuxtConfig({
-  compatibilityDate: '2024-11-01',
-  devtools: { enabled: true },
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: false },
   modules: ['@pinia/nuxt', '@nuxtjs/tailwindcss'],
-  vite: {
-    server: {
-      watch: { ignored: ['**/.vs/**', '**/.git/**', '**/node_modules/**'] }
-    }
-  }
+  runtimeConfig: { public: { siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000' } },
+  routeRules: {
+    '/': { prerender: true },
+    '/faq': { prerender: true },
+    '/help': { prerender: true },
+    '/articles': { prerender: true },
+    '/articles/**': { prerender: true },
+    '/login': { ssr: true, prerender: false },
+    '/dashboard': { ssr: true, prerender: false, headers: { 'cache-control': 'no-store' } },
+    '/requests/**': { ssr: true, prerender: false, headers: { 'cache-control': 'no-store' } },
+    '/profile': { ssr: true, prerender: false, headers: { 'cache-control': 'no-store' } },
+    '/users': { ssr: true, prerender: false, headers: { 'cache-control': 'no-store' } },
+  },
+  nitro: { prerender: { crawlLinks: false, routes: ['/', '/faq', '/help', '/articles', ...ARTICLES.map(a => '/articles/' + a.slug)] } },
 })

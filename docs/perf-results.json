@@ -1,0 +1,86 @@
+{
+  "before": [
+    {
+      "path": "/",
+      "status": 503,
+      "ttfb": 7,
+      "html": 28441,
+      "js": 0,
+      "content": false
+    },
+    {
+      "path": "/faq",
+      "status": 503,
+      "ttfb": 81,
+      "html": 28441,
+      "js": 0,
+      "content": false
+    },
+    {
+      "path": "/help",
+      "status": 503,
+      "ttfb": 1,
+      "html": 28441,
+      "js": 0,
+      "content": false
+    },
+    {
+      "path": "/articles",
+      "status": 503,
+      "ttfb": 2,
+      "html": 28441,
+      "js": 0,
+      "content": false
+    },
+    {
+      "path": "/articles/kak-vybrat-kruzhok",
+      "status": 503,
+      "ttfb": 8,
+      "html": 28441,
+      "js": 0,
+      "content": false
+    }
+  ],
+  "after": [
+    {
+      "path": "/",
+      "status": 200,
+      "ttfb": 3,
+      "html": 14613,
+      "js": 265754,
+      "content": true
+    },
+    {
+      "path": "/faq",
+      "status": 200,
+      "ttfb": 2,
+      "html": 10727,
+      "js": 260477,
+      "content": true
+    },
+    {
+      "path": "/help",
+      "status": 200,
+      "ttfb": 3,
+      "html": 8375,
+      "js": 260034,
+      "content": true
+    },
+    {
+      "path": "/articles",
+      "status": 200,
+      "ttfb": 3,
+      "html": 11891,
+      "js": 260738,
+      "content": true
+    },
+    {
+      "path": "/articles/kak-vybrat-kruzhok",
+      "status": 200,
+      "ttfb": 4,
+      "html": 8557,
+      "js": 249282,
+      "content": true
+    }
+  ]
+}

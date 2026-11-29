@@ -18,17 +18,26 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
         <NuxtLink to="/requests" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">📋 Заявки</NuxtLink>
         <NuxtLink v-if="user?.role === 'admin'" to="/users" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👥 Пользователи</NuxtLink>
         <NuxtLink to="/profile" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👤 Профиль</NuxtLink>
+        <NuxtLink to="/" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">🏠 Сайт-главная</NuxtLink>
+        <NuxtLink to="/faq" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">❓ FAQ</NuxtLink>
+        <NuxtLink to="/help" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">🆘 Помощь</NuxtLink>
+        <NuxtLink to="/articles" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">📰 Статьи</NuxtLink>
         <button @click="logout" data-testid="logout" class="text-red-400 text-lg py-3 text-left">🚪 Выйти</button>
       </nav>
     </div>
     <div class="flex">
-      <aside class="hidden md:flex flex-col w-64 bg-slate-900 text-white fixed h-full p-6">
+      <aside class="hidden md:flex flex-col w-64 bg-slate-900 text-white fixed h-full p-6 overflow-y-auto">
         <div class="text-xl font-bold mb-8">🎯 WorkFlow</div>
         <nav class="flex flex-col gap-2">
           <NuxtLink to="/dashboard" class="px-4 py-3 rounded-lg hover:bg-slate-800">📊 Дашборд</NuxtLink>
           <NuxtLink to="/requests" class="px-4 py-3 rounded-lg hover:bg-slate-800">📋 Заявки</NuxtLink>
           <NuxtLink v-if="user?.role === 'admin'" to="/users" class="px-4 py-3 rounded-lg hover:bg-slate-800">👥 Пользователи</NuxtLink>
           <NuxtLink to="/profile" class="px-4 py-3 rounded-lg hover:bg-slate-800">👤 Профиль</NuxtLink>
+          <div class="my-3 border-t border-slate-700"></div>
+          <NuxtLink to="/" class="px-4 py-3 rounded-lg hover:bg-slate-800">🏠 Сайт-главная</NuxtLink>
+          <NuxtLink to="/faq" class="px-4 py-3 rounded-lg hover:bg-slate-800">❓ FAQ</NuxtLink>
+          <NuxtLink to="/help" class="px-4 py-3 rounded-lg hover:bg-slate-800">🆘 Помощь</NuxtLink>
+          <NuxtLink to="/articles" class="px-4 py-3 rounded-lg hover:bg-slate-800">📰 Статьи</NuxtLink>
         </nav>
         <div class="mt-auto pt-6 border-t border-slate-700">
           <p class="font-semibold">{{ user?.name }}</p>

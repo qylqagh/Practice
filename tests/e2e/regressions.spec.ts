@@ -52,6 +52,7 @@ test('BUG-5 500 shows retry and recovers', async ({ page }) => {
   await gotoHydrated(page, '/requests')
   await expect(page.getByTestId('retry-button')).toBeVisible()
   await page.unroute('**/api/requests*')
+  await page.waitForTimeout(500)
   await page.getByTestId('retry-button').click()
   await expect(page.getByTestId('request-card').first()).toBeVisible()
 })
