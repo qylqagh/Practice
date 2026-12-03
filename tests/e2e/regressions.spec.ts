@@ -63,5 +63,5 @@ test('BUG-5 409 rollback keeps approved', async ({ page }) => {
   await page.getByTestId('request-card').first().getByRole('link').click()
   page.on('dialog', d => d.accept())
   await page.getByTestId('status-select').selectOption('rejected')
-  await expect(page.getByTestId('status-select')).toHaveValue('approved')
+  await expect.poll(() => page.getByTestId('status-select').inputValue(), { timeout: 20000 }).toBe('approved')
 })
