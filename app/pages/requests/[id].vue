@@ -83,7 +83,7 @@ const removeAtt = async (id: string) => {
           <div v-if="canWork"><label class="block text-sm font-semibold text-slate-600 mb-1">Статус</label>
             <select :value="pendingEsc ? 'escalated' : request.status" data-testid="status-select" @change="onStatusSelect(($event.target as HTMLSelectElement).value as Status)" class="w-full border border-slate-300 rounded-lg px-3 py-2"><option value="new">Новая</option><option value="in_progress">На рассмотрении</option><option value="escalated">Эскалирована</option><option value="approved">Одобрена</option><option value="rejected">Отклонена</option></select>
             <div v-if="pendingEsc" class="mt-2 bg-orange-50 border border-orange-200 rounded-lg p-3">
-              <input v-model="escReason" data-testid="escalation-reason" placeholder="Причина эскалации (обязательно)" class="w-full border border-slate-300 rounded px-3 py-2 mb-2 text-sm">
+              <input v-model="escReason" data-testid="escalation-reason" placeholder="Причина эскалации (обязательно)" aria-label="Причина эскалации" class="w-full border border-slate-300 rounded px-3 py-2 mb-2 text-sm">
               <button @click="confirmEsc" data-testid="escalation-confirm" class="bg-orange-600 text-white px-3 py-1 rounded-lg text-sm font-semibold">Эскалировать</button>
             </div>
           </div>
@@ -112,7 +112,7 @@ const removeAtt = async (id: string) => {
           <div v-if="!request.comments.length" class="text-slate-400 text-center py-4">Комментариев пока нет</div>
           <div v-for="c in request.comments" :key="c.id" data-testid="comment-item" class="bg-slate-50 p-4 rounded-lg"><div class="flex justify-between mb-2"><span class="font-semibold text-slate-700">{{ c.author.name }}</span><span class="text-xs text-slate-400">{{ String(c.createdAt).slice(0, 10) }}</span></div><p class="text-slate-600 text-sm">{{ c.text }}</p></div>
         </div>
-        <div class="flex gap-2"><input v-model="newComment" data-testid="comment-input" @keyup.enter="addComment" placeholder="Написать комментарий..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2"><button @click="addComment" :disabled="sending" data-testid="comment-send" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50">Отправить</button></div>
+        <div class="flex gap-2"><input v-model="newComment" data-testid="comment-input" @keyup.enter="addComment" placeholder="Написать комментарий..." aria-label="Текст комментария" class="flex-1 border border-slate-300 rounded-lg px-3 py-2"><button @click="addComment" :disabled="sending" data-testid="comment-send" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50">Отправить</button></div>
       </div>
     </div>
   </div>

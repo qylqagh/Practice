@@ -1,0 +1,9 @@
+node_modules
+.nuxt
+.output
+.git
+.vs
+test-results
+playwright-report
+*.log
+.env

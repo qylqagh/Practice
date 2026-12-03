@@ -47,7 +47,7 @@ const submit = async () => {
             <button type="button" @click="showAddChild = false" class="bg-slate-300 px-3 py-1 rounded-lg text-sm">Отмена</button>
           </div>
         </div>
-        <div><label class="block text-sm font-semibold text-slate-600 mb-1">Название кружка</label><input v-model="form.circleName" data-testid="circle-input" placeholder="Название кружка" class="w-full border border-slate-300 rounded-lg px-3 py-2" required></div>
+        <div><label class="block text-sm font-semibold text-slate-600 mb-1">Название кружка</label><input v-model="form.circleName" data-testid="circle-input" placeholder="Название кружка" aria-label="Название кружка" class="w-full border border-slate-300 rounded-lg px-3 py-2" required></div>
         <div><label class="block text-sm font-semibold text-slate-600 mb-1">Категория</label><select v-model="form.categoryId" data-testid="category-select" class="w-full border border-slate-300 rounded-lg px-3 py-2" required><option value="" disabled>Выберите</option><option v-for="c in categories" :key="c.id" :value="c.id">{{ c.icon }} {{ c.name }}</option></select></div>
         <p v-if="errMsg" class="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 text-sm font-semibold">⚠️ {{ errMsg }}</p>
         <button :disabled="loading" data-testid="create-submit" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50">{{ loading ? 'Создаём...' : 'Создать заявку' }}</button>
