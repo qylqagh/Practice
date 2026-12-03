@@ -99,7 +99,15 @@
       <li>Lazy images, оптимизация initial JS, routeRules</li>
       <li>Performance baseline до/после в PERFORMANCE.md</li>
     </ul></div>
-  </div>
+      <div class="card" style="grid-column:1/-1"><div class="num">7</div><h3>Архитектура и рефакторинг</h3><ul>
+      <li>Аудит структуры, docs/ARCHITECTURE.md: диаграмма слоёв и правила зависимостей</li>
+      <li>Домены app/features: requests, customers, users, comments, auth, notifications</li>
+      <li>server/services: бизнес-правила отдельно от тонких API-хендлеров</li>
+      <li>shared/ - чистый TypeScript без Vue/Nitro; кросс-feature только явные импорты</li>
+      <li>3 ADR-lite с компромиссами (services, features, отказ от Nuxt Layers)</li>
+      <li>Адресные уведомления реальных событий; покрытие тестами сохранено</li>
+    </ul></div>
+</div>
 
   <div class="cols">
     <div class="panel">
