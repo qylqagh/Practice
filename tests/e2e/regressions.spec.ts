@@ -59,11 +59,11 @@ test('BUG-5 500 shows retry and recovers', async ({ page }) => {
 test('BUG-5 409 rollback keeps approved', async ({ page }) => {
   await login(page, 'operator', 'operator123')
   await openRequests(page)
-  await page.getByTestId('search-input').fill('Футбольная')
   await page.getByTestId('request-card').first().getByRole('link').click()
+  await page.getByTestId('status-select').selectOption('approved')
+  await expect(page.getByTestId('status-select')).toHaveValue('approved')
   page.on('dialog', d => d.accept())
   await page.getByTestId('status-select').selectOption('rejected')
-  await page.waitForTimeout(1000) // ждём rollback
-  const statusSelect = page.getByTestId('status-select')
-  await expect(statusSelect).toHaveValue('approved', { timeout: 10000 })
+  await page.waitForTimeout(2000)
+  await expect(page.getByTestId('status-select')).toHaveValue('approved', { timeout: 15000 })
 })

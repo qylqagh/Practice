@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { login, logout, openRequests, gotoHydrated } from './helpers'
+
 test('escalation requires reason and shows badge', async ({ page }) => {
   await login(page, 'ivanov', 'ivanov123')
   await gotoHydrated(page, '/requests/new')
@@ -16,10 +17,13 @@ test('escalation requires reason and shows badge', async ({ page }) => {
   await page.getByTestId('status-select').selectOption('in_progress')
   await expect(page.getByTestId('status-select')).toHaveValue('in_progress')
   await page.getByTestId('status-select').selectOption('escalated')
+  await page.waitForSelector('[data-testid="escalation-reason"]', { state: 'attached', timeout: 5000 })
+  await page.getByTestId('escalation-reason').click()
   await page.getByTestId('escalation-reason').fill('нужно решение руководителя')
   await page.getByTestId('escalation-confirm').click()
   await expect(page.getByTestId('status-badge')).toHaveText('Эскалирована')
 })
+
 test('attachment upload, list and bad-type rejection', async ({ page }) => {
   await login(page, 'operator', 'operator123')
   await openRequests(page)
@@ -34,6 +38,7 @@ test('attachment upload, list and bad-type rejection', async ({ page }) => {
   await expect.poll(() => dialogMsg, { timeout: 15000 }).toContain('Недопустимый тип файла')
   await expect(page.getByTestId('attachment-item')).toHaveCount(1)
 })
+
 test('admin sla config, analytics and sla notification', async ({ page }) => {
   await login(page, 'admin', 'admin123')
   await gotoHydrated(page, '/admin/sla')
