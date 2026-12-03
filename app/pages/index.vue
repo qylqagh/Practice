@@ -2,6 +2,7 @@
 import ArticleCard from '~/components/public/ArticleCard.vue'
 import { ARTICLES } from '../../shared/content/articles'
 definePageMeta({ layout: 'public' })
+const { user } = useSession()
 usePageSeo({ title: 'WorkFlow — запись детей на кружки онлайн', description: 'Подавайте заявки на кружки, отслеживайте статусы и получайте решения в одном месте. Прозрачные роли и безопасный доступ.', path: '/' })
 const features = [
   { icon: '📝', title: 'Заявка за минуту', desc: 'Имя ребёнка, кружок и направление — без бумаг и очередей.' },
@@ -20,7 +21,8 @@ const latest = ARTICLES.slice(0, 3)
         <h1 class="text-4xl md:text-6xl font-bold mb-6 mx-auto max-w-4xl">Запись детей на кружки — <span class="text-blue-400">просто и прозрачно</span></h1>
         <p class="text-lg text-slate-300 max-w-2xl mx-auto mb-10">Подавайте заявки, отслеживайте статусы и получайте решения руководителей кружков в одном месте.</p>
         <div class="flex flex-wrap justify-center gap-4">
-          <NuxtLink to="/login" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl font-semibold text-lg transition shadow-lg shadow-blue-600/30">Войти в систему</NuxtLink>
+          <NuxtLink v-if="user" to="/dashboard" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl font-semibold text-lg transition shadow-lg shadow-blue-600/30">Перейти в кабинет →</NuxtLink>
+          <NuxtLink v-else to="/login" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl font-semibold text-lg transition shadow-lg shadow-blue-600/30">Войти в систему</NuxtLink>
           <NuxtLink to="/articles" class="border-2 border-white text-white px-8 py-4 rounded-xl font-semibold text-lg transition hover:bg-white hover:text-blue-700">Читать статьи</NuxtLink>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 max-w-3xl mx-auto">

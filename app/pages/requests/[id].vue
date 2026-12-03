@@ -55,6 +55,7 @@ const onFile = async (e: Event) => {
   catch (err: any) { alert(err.data?.message || 'Ошибка загрузки') }
   if (fileInput.value) fileInput.value.value = ''
 }
+const mimeIcon = (m: string) => (m.startsWith('image/') ? '🖼️' : '📄')
 const removeAtt = async (id: string) => {
   try { await remove(id); await refresh() } catch (e: any) { alert(e.data?.message || 'Ошибка') }
 }
@@ -96,8 +97,8 @@ const removeAtt = async (id: string) => {
         <h2 class="text-xl font-bold text-slate-800 mb-4">Вложения</h2>
         <p class="text-xs text-slate-400 mb-4">png / jpg / pdf, до 2 МБ, не больше 5 файлов.</p>
         <div class="space-y-2 mb-4">
-          <div v-for="at in request.attachments || []" :key="at.id" data-testid="attachment-item" class="flex justify-between items-center bg-slate-50 p-3 rounded-lg">
-            <a :href="'/api/attachments/' + at.id" target="_blank" class="text-blue-600 hover:underline text-sm font-semibold">📎 {{ at.name }}</a>
+          <div v-for="at in request.attachments || []" :key="at.id" data-testid="attachment-item" class="flex justify-between items-center bg-slate-50 hover:bg-slate-100 p-3 rounded-lg transition">
+            <a :href="'/api/attachments/' + at.id" target="_blank" class="flex items-center gap-2 text-blue-600 hover:underline text-sm font-semibold"><span class="text-lg">{{ mimeIcon(at.mime) }}</span>{{ at.name }}</a>
             <div class="flex items-center gap-3"><span class="text-xs text-slate-400">{{ Math.round(at.size / 1024) }} КБ</span><button @click="removeAtt(at.id)" data-testid="attachment-delete" class="text-red-500 text-sm">🗑</button></div>
           </div>
           <p v-if="!(request.attachments || []).length" class="text-slate-400 text-sm">Вложений нет</p>

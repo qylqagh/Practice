@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'public' })
+definePageMeta({ layout: 'public', middleware: ['guest'] })
 const { login } = useSession()
 const form = ref({ login: '', password: '' })
 const show = ref(false)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{ items: { q: string; a: string }[] }>()
-const open = ref<number | null>(0)
+const open = ref<number | null>(null)
 const toggle = (i: number) => { open.value = open.value === i ? null : i }
 </script>
 <template>
