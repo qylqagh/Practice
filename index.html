@@ -99,7 +99,7 @@
       <li>Lazy images, оптимизация initial JS, routeRules</li>
       <li>Performance baseline до/после в PERFORMANCE.md</li>
     </ul></div>
-      <div class="card" style="grid-column:1/-1"><div class="num">7</div><h3>Архитектура и рефакторинг</h3><ul>
+      <div class="card" ><div class="num">7</div><h3>Архитектура и рефакторинг</h3><ul>
       <li>Аудит структуры, docs/ARCHITECTURE.md: диаграмма слоёв и правила зависимостей</li>
       <li>Домены app/features: requests, customers, users, comments, auth, notifications</li>
       <li>server/services: бизнес-правила отдельно от тонких API-хендлеров</li>
@@ -107,13 +107,21 @@
       <li>3 ADR-lite с компромиссами (services, features, отказ от Nuxt Layers)</li>
       <li>Адресные уведомления реальных событий; покрытие тестами сохранено</li>
     </ul></div>
-    <div class="card" style="grid-column:1/-1"><div class="num">8</div><h3>Эволюция продукта и изменение требований</h3><ul>
+    <div class="card" ><div class="num">8</div><h3>Эволюция продукта и изменение требований</h3><ul>
       <li>SLA по приоритетам: настраиваемые сроки в часах через /admin/sla</li>
       <li>Статус escalated с обязательной причиной эскалации</li>
       <li>Вложения: png/jpg/pdf, до 2 МБ, не больше 5 файлов на заявку</li>
       <li>Адресные уведомления реальных событий (create/assign/status/escalation/comment/SLA)</li>
       <li>Админ-аналитика: статусы, SLA (соблюдён/нарушен/просрочено), загрузка исполнителей</li>
       <li>Baseline-миграция Prisma; старые сценарии и тесты сохранены</li>
+    </ul></div>
+    <div class="card"><div class="num">9</div><h3>Production release и портфолио</h3><ul>
+      <li>Docker Compose (app + PostgreSQL) и воспроизводимый запуск по README</li>
+      <li>GitHub Actions CI: lint, typecheck, unit/integration, E2E</li>
+      <li>Портфолио-README, TRADEOFFS.md, AI_USED.md, DEMO_SCENARIO.md</li>
+      <li>Accessibility: aria-labels, guest-middleware, keyboard-friendly формы</li>
+      <li>Автоочистка тестовых данных после E2E; секреты вне репозитория</li>
+      <li>Release tag v1.0.0</li>
     </ul></div>
 </div>
 
