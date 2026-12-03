@@ -16,8 +16,10 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
       <nav class="flex flex-col gap-4 mt-16">
         <NuxtLink to="/dashboard" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">📊 Дашборд</NuxtLink>
         <NuxtLink to="/requests" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">📋 Заявки</NuxtLink>
+        <NuxtLink to="/notifications" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">🔔 Уведомления</NuxtLink>
         <NuxtLink v-if="user?.role === 'admin'" to="/users" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👥 Пользователи</NuxtLink>
         <NuxtLink to="/profile" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👤 Профиль</NuxtLink>
+        <div class="my-3 border-t border-slate-700"></div>
         <NuxtLink to="/" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">🏠 Сайт-главная</NuxtLink>
         <NuxtLink to="/faq" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">❓ FAQ</NuxtLink>
         <NuxtLink to="/help" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">🆘 Помощь</NuxtLink>
@@ -31,6 +33,7 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
         <nav class="flex flex-col gap-2">
           <NuxtLink to="/dashboard" class="px-4 py-3 rounded-lg hover:bg-slate-800">📊 Дашборд</NuxtLink>
           <NuxtLink to="/requests" class="px-4 py-3 rounded-lg hover:bg-slate-800">📋 Заявки</NuxtLink>
+          <NuxtLink to="/notifications" class="px-4 py-3 rounded-lg hover:bg-slate-800">🔔 Уведомления</NuxtLink>
           <NuxtLink v-if="user?.role === 'admin'" to="/users" class="px-4 py-3 rounded-lg hover:bg-slate-800">👥 Пользователи</NuxtLink>
           <NuxtLink to="/profile" class="px-4 py-3 rounded-lg hover:bg-slate-800">👤 Профиль</NuxtLink>
           <div class="my-3 border-t border-slate-700"></div>

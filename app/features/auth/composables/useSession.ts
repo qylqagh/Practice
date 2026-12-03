@@ -1,4 +1,4 @@
-import type { PublicUser } from '../../shared/types'
+import type { PublicUser } from '@@/shared/types'
 export const useSession = () => {
   const user = useState<PublicUser | null>('session-user', () => null)
   const fetchMe = async () => {

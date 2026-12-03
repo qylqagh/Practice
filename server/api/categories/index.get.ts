@@ -1,6 +1,2 @@
-import { prisma } from '../../utils/prisma'
-import { requireUser } from '../../utils/auth'
-export default defineEventHandler(async (event) => {
-  await requireUser(event)
-  return prisma.category.findMany()
-})
+import { listCategories } from '../../services/categories.service'
+export default defineEventHandler(() => listCategories())

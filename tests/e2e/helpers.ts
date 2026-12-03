@@ -20,7 +20,13 @@ export async function login(page: Page, login: string, password: string) {
   throw new Error('login failed after 3 attempts')
 }
 export async function logout(page: Page) {
-  await page.getByTestId('logout').first().click()
-  await expect(page).toHaveURL(/login/, { timeout: 15000 })
-  await page.waitForSelector('[data-hydrated="true"]', { timeout: 30000 })
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.getByTestId('logout').first().click()
+    try {
+      await expect(page).toHaveURL(/login/, { timeout: 15000 })
+      await page.waitForSelector('[data-hydrated="true"]', { timeout: 30000 })
+      return
+    } catch { /* клик мог прийтись на ре-рендер: повторяем */ }
+  }
+  throw new Error('logout failed after 2 attempts')
 }

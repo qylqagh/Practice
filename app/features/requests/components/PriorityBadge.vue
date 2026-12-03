@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Priority } from '../../shared/types'
+import type { Priority } from '@@/shared/types'
 const props = defineProps<{ priority: Priority }>()
 const map: Record<Priority, { label: string; cls: string }> = {
   high: { label: 'Высокий', cls: 'bg-red-100 text-red-700' },

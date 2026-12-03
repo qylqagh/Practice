@@ -1,4 +1,5 @@
-import { createSearchController } from '../../shared/utils/searchRace'
+import { useSession } from '~/features/auth/composables/useSession'
+import { createSearchController } from '@@/shared/utils/searchRace'
 export const useRequestList = (query: any) => {
   const data = ref<any>(null)
   const pending = ref(false)

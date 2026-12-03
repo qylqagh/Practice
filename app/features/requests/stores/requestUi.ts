@@ -1,4 +1,4 @@
-import type { RequestDTO } from '../../shared/types'
+import type { RequestDTO } from '@@/shared/types'
 export const useRequestUiStore = defineStore('requestUi', {
   state: () => ({ lastChangedRequest: null as RequestDTO | null, changeType: null as 'status' | 'priority' | null, previousValue: null as string | null }),
   actions: {

@@ -1,12 +1,8 @@
-import { prisma } from '../../utils/prisma'
 import { requireUser } from '../../utils/auth'
+import { listUsers } from '../../services/users.service'
 export default defineEventHandler(async (event) => {
-  await requireUser(event, ['operator', 'admin'])
   const q = getQuery(event)
-  const excludeClients = q.forAssignee === 'true'
-  return prisma.user.findMany({
-    where: excludeClients ? { role: { not: 'client' } } : {},
-    select: { id: true, login: true, name: true, role: true, active: true, inactiveReason: true },
-    orderBy: { name: 'asc' }
-  })
+  if (q.forAssignee === 'true') await requireUser(event, ['operator', 'admin'])
+  else await requireUser(event, ['admin'])
+  return listUsers(q)
 })

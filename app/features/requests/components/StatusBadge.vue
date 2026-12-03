@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Status } from '../../shared/types'
+import type { Status } from '@@/shared/types'
 const props = defineProps<{ status: Status }>()
 const map: Record<Status, { label: string; cls: string }> = {
   new: { label: 'Новая', cls: 'bg-blue-100 text-blue-700' },
