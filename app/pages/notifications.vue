@@ -9,7 +9,7 @@ const { data: events, pending } = useNotifications()
     <div v-else-if="!events?.length" class="bg-white rounded-xl p-10 text-center text-slate-400">Пока нет событий</div>
     <div v-else class="space-y-3">
       <NuxtLink v-for="e in events" :key="e.id" :to="'/requests/' + e.requestId" class="block bg-white p-4 rounded-xl border border-slate-200 hover:border-blue-400 transition">
-        <div class="flex justify-between gap-4"><span class="font-semibold text-slate-700">{{ e.type === 'status' ? '🔄' : '💬' }} {{ e.text }}</span><span class="text-xs text-slate-400 whitespace-nowrap">{{ e.createdAt.slice(0, 10) }}</span></div>
+        <div class="flex justify-between gap-4"><span class="font-semibold text-slate-700">{{ { status: '🔄', comment: '💬', assign: '🧑🏫', create: '🆕', escalation: '⚠️', sla: '⏰' }[e.type] || '🔔' }} {{ e.text }}</span><span class="text-xs text-slate-400 whitespace-nowrap">{{ e.createdAt.slice(0, 10) }}</span></div>
       </NuxtLink>
     </div>
   </div>

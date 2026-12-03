@@ -18,6 +18,8 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
         <NuxtLink to="/requests" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">📋 Заявки</NuxtLink>
         <NuxtLink to="/notifications" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">🔔 Уведомления</NuxtLink>
         <NuxtLink v-if="user?.role === 'admin'" to="/users" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👥 Пользователи</NuxtLink>
+        <NuxtLink v-if="user?.role === 'admin'" to="/admin/sla" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">⏱ SLA</NuxtLink>
+        <NuxtLink v-if="user?.role === 'admin'" to="/admin/analytics" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">📈 Аналитика</NuxtLink>
         <NuxtLink to="/profile" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">👤 Профиль</NuxtLink>
         <div class="my-3 border-t border-slate-700"></div>
         <NuxtLink to="/" @click="isMobileMenuOpen = false" class="text-white text-lg py-3 border-b border-slate-700">🏠 Сайт-главная</NuxtLink>
@@ -35,6 +37,8 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
           <NuxtLink to="/requests" class="px-4 py-3 rounded-lg hover:bg-slate-800">📋 Заявки</NuxtLink>
           <NuxtLink to="/notifications" class="px-4 py-3 rounded-lg hover:bg-slate-800">🔔 Уведомления</NuxtLink>
           <NuxtLink v-if="user?.role === 'admin'" to="/users" class="px-4 py-3 rounded-lg hover:bg-slate-800">👥 Пользователи</NuxtLink>
+          <NuxtLink v-if="user?.role === 'admin'" to="/admin/sla" class="px-4 py-3 rounded-lg hover:bg-slate-800">⏱ SLA</NuxtLink>
+          <NuxtLink v-if="user?.role === 'admin'" to="/admin/analytics" class="px-4 py-3 rounded-lg hover:bg-slate-800">📈 Аналитика</NuxtLink>
           <NuxtLink to="/profile" class="px-4 py-3 rounded-lg hover:bg-slate-800">👤 Профиль</NuxtLink>
           <div class="my-3 border-t border-slate-700"></div>
           <NuxtLink to="/" class="px-4 py-3 rounded-lg hover:bg-slate-800">🏠 Сайт-главная</NuxtLink>

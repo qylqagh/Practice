@@ -3,10 +3,12 @@ import { prisma } from '../utils/prisma'
 import { assertRequestAccess } from '../utils/auth'
 import { canTransition, STATUS_NAMES } from '../../shared/utils/statuses'
 import { canWorkOnRequest, canAssign, validateAssignee, canDeleteRequest } from '../../shared/utils/rules'
-import { notifyStatus, notifyAssign, notifyCreate } from './notifications.service'
+import { notifyStatus, notifyAssign, notifyCreate, pushNotification } from './notifications.service'
+import { ensureSlaApproaching } from './sla.service'
 const childrenOf = (u: any) => (Array.isArray(u.customer) ? u.customer : [])
-const full: Prisma.RequestInclude = { category: true, assignee: { select: { id: true, name: true } }, customer: { select: { id: true, name: true, age: true } }, comments: { include: { author: { select: { id: true, name: true, role: true } } }, orderBy: { createdAt: 'asc' } } }
+const full: Prisma.RequestInclude = { category: true, assignee: { select: { id: true, name: true } }, customer: { select: { id: true, name: true, age: true } }, attachments: { select: { id: true, name: true, mime: true, size: true, createdAt: true }, orderBy: { createdAt: 'asc' } }, comments: { include: { author: { select: { id: true, name: true, role: true } } }, orderBy: { createdAt: 'asc' } } }
 export const listRequests = async (u: any, q: any) => {
+  try { await ensureSlaApproaching() } catch (e) { console.error('[sla]', e) }
   const search = String(q.search || '').toLowerCase()
   const page = Number(q.page) || 1
   const limit = Number(q.limit) || 6
@@ -45,6 +47,7 @@ export const patchRequest = async (u: any, id: string, body: any) => {
   if (body.status && body.status !== req.status) {
     if (!canWork) throw createError({ statusCode: 403, message: 'Агент работает только со своими назначенными заявками' })
     if (!canTransition(req.status, body.status)) throw createError({ statusCode: 409, message: 'Нельзя перейти из "' + STATUS_NAMES[req.status] + '" в "' + STATUS_NAMES[body.status] + '"' })
+    if (body.status === 'escalated' && !String(body.escalationReason || '').trim()) throw createError({ statusCode: 422, message: 'Укажите причину эскалации' })
   }
   if (body.priority && !canWork) throw createError({ statusCode: 403, message: 'Нет прав на смену приоритета' })
   let assigneeName = ''
@@ -57,8 +60,19 @@ export const patchRequest = async (u: any, id: string, body: any) => {
       assigneeName = t!.name
     }
   }
-  const updated = await prisma.request.update({ where: { id }, data: body, include: full })
-  if (body.status && body.status !== req.status) await notifyStatus(updated, STATUS_NAMES[body.status])
+  const data: any = { ...body }
+  delete data.escalationReason
+  if (body.status === 'escalated') { data.escalatedAt = new Date(); data.escalationReason = String(body.escalationReason).trim() }
+  if (body.status === 'approved' || body.status === 'rejected') data.closedAt = new Date()
+  const updated = await prisma.request.update({ where: { id }, data, include: full })
+  if (body.status && body.status !== req.status) {
+    await notifyStatus(updated, STATUS_NAMES[body.status])
+    if (body.status === 'escalated') {
+      const staff = await prisma.user.findMany({ where: { role: { in: ['operator', 'admin'] } }, select: { id: true } })
+      const owner = await prisma.customer.findUnique({ where: { id: req.customerId }, select: { userId: true } })
+      await pushNotification([owner?.userId, req.assigneeId, ...staff.map(s => s.id)], 'escalation', '⚠️ Эскалация «' + req.circleName + '»: ' + data.escalationReason, req.id)
+    }
+  }
   if (body.assigneeId !== undefined && body.assigneeId !== req.assigneeId) await notifyAssign(updated, body.assigneeId, assigneeName)
   return updated
 }

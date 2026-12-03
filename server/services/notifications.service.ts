@@ -1,6 +1,6 @@
 import { prisma } from '../utils/prisma'
 import type { NotificationEvent } from '../../shared/types/notifications'
-export const pushNotification = async (userIds: (string | null | undefined)[], type: 'status' | 'comment' | 'assign' | 'create', text: string, requestId: string) => {
+export const pushNotification = async (userIds: (string | null | undefined)[], type: NotificationEvent['type'], text: string, requestId: string) => {
   const ids = [...new Set(userIds.filter(Boolean))] as string[]
   if (!ids.length) return
   await prisma.notification.createMany({ data: ids.map(userId => ({ userId, type, text, requestId })) })

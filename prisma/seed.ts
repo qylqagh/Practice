@@ -48,6 +48,10 @@ async function main() {
     if (status === 'approved') await prisma.comment.create({ data: { text: 'Место в группе подтверждено, ждём вас!', authorId: agent1.id, requestId: r.id } })
     if (status === 'rejected') await prisma.comment.create({ data: { text: 'К сожалению, нет свободных мест.', authorId: operator.id, requestId: r.id } })
   }
+  for (const s of [{ priority: 'critical', label: 'Critical', hours: 4 }, { priority: 'high', label: 'High', hours: 24 }, { priority: 'medium', label: 'Normal', hours: 72 }, { priority: 'low', label: 'Low', hours: 168 }]) {
+    await prisma.slaSetting.upsert({ where: { priority: s.priority }, update: {}, create: s })
+  }
+  await prisma.request.updateMany({ where: { status: { in: ['approved', 'rejected'] }, closedAt: null }, data: { closedAt: new Date() } })
   console.log('🌱 Seed готов!')
 }
 main().finally(() => prisma.$disconnect())

@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   modules: ['@pinia/nuxt', '@nuxtjs/tailwindcss'],
   runtimeConfig: { public: { siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000' } },
-  imports: { dirs: ['composables', 'utils', 'stores', 'features/auth/composables', 'features/requests/composables', 'features/requests/stores', 'features/customers/composables', 'features/users/composables', 'features/comments/composables', 'features/notifications/composables'] },
+  imports: { dirs: ['composables', 'utils', 'stores', 'features/auth/composables', 'features/requests/composables', 'features/requests/stores', 'features/customers/composables', 'features/users/composables', 'features/comments/composables', 'features/notifications/composables', 'features/attachments/composables'] },
   components: ['~/components', { path: '~/features/requests/components', pathPrefix: false }],
   routeRules: {
     '/': { prerender: true },

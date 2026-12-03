@@ -17,14 +17,16 @@ enum Role {
 enum Status {
   new
   in_progress
+  escalated
   approved
   rejected
 }
 
 enum Priority {
-  low
-  medium
+  critical
   high
+  medium
+  low
 }
 
 model User {
@@ -70,6 +72,11 @@ model Request {
   assigneeId String?
   assignee   User?     @relation("assignee", fields: [assigneeId], references: [id])
   comments   Comment[]
+  escalationReason String?
+  escalatedAt      DateTime?
+  closedAt         DateTime?
+  slaNotifiedAt    DateTime?
+  attachments      Attachment[]
 }
 
 model Comment {
@@ -99,5 +106,24 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+  @@index([requestId])
+}
+
+model SlaSetting {
+  priority String @id
+  label    String
+  hours    Int
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  requestId String
+  name      String
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+  request   Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
   @@index([requestId])
 }

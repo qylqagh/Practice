@@ -1,8 +1,10 @@
-export const STATUS_TRANSITIONS: Record<string, string[]> = {
+import type { Status } from '../types'
+export const STATUS_NAMES: Record<Status, string> = { new: 'Новая', in_progress: 'На рассмотрении', escalated: 'Эскалирована', approved: 'Одобрена', rejected: 'Отклонена' }
+const TRANSITIONS: Record<Status, Status[]> = {
   new: ['in_progress'],
-  in_progress: ['approved', 'rejected'],
+  in_progress: ['approved', 'rejected', 'escalated'],
+  escalated: ['in_progress', 'approved', 'rejected'],
   approved: [],
   rejected: [],
 }
-export const canTransition = (from: string, to: string) => (STATUS_TRANSITIONS[from] || []).includes(to)
-export const STATUS_NAMES: Record<string, string> = { new: 'Новая', in_progress: 'На рассмотрении', approved: 'Одобрена', rejected: 'Отклонена' }
+export const canTransition = (from: Status, to: Status) => TRANSITIONS[from]?.includes(to) ?? false
