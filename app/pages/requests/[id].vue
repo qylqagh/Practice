@@ -20,7 +20,7 @@ const changeStatus = async (s: Status, reason?: string) => {
   if (!request.value) return
   const old = request.value.status; request.value.status = s
   try { await $fetch('/api/requests/' + request.value.id, { method: 'PATCH', body: { status: s, escalationReason: reason } }); uiStore.setLastChange(request.value, 'status', old); pendingEsc.value = false; escReason.value = '' }
-  catch (e: any) { await refresh(); pendingEsc.value = false; alert(e.data?.message || 'Ошибка') }
+  catch (e: any) { request.value.status = old; pendingEsc.value = false; escReason.value = ''; alert(e.data?.message || 'Ошибка'); await refresh() }
 }
 const onStatusSelect = (s: Status) => { if (s === 'escalated') { pendingEsc.value = true } else changeStatus(s) }
 const confirmEsc = () => { if (escReason.value.trim()) changeStatus('escalated', escReason.value) }
