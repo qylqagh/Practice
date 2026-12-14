@@ -5,7 +5,7 @@ const links = [ { to: '/', label: 'Главная' }, { to: '/faq', label: 'FAQ'
 <template>
   <header class="sticky top-0 z-40 backdrop-blur bg-slate-900/80 border-b border-slate-700/60">
     <div class="w-full px-6 lg:px-12 h-16 flex items-center justify-between">
-      <NuxtLink to="/" class="text-white font-bold text-lg">🎯 Интегратор детских кружков</NuxtLink>
+      <NuxtLink to="/" class="text-white font-bold text-lg">🎯 Интегратор кружков</NuxtLink>
       <nav class="hidden md:flex items-center gap-1">
         <NuxtLink v-for="l in links" :key="l.to" :to="l.to" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" active-class="text-white bg-slate-800">{{ l.label }}</NuxtLink>
       </nav>
