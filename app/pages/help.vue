@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { HELP_TOPICS } from '../../shared/content/articles'
 definePageMeta({ layout: 'public' })
-usePageSeo({ title: 'Центр помощи — инструкции и справка | WorkFlow', description: 'Центр помощи WorkFlow: выбор кружка, подача заявки, статусы, роли, документы и частые ошибки.', path: '/help' })
+usePageSeo({ title: 'Центр помощи — инструкции и справка | Интегратор детских кружков', description: 'Центр помощи Интегратор детских кружков: выбор кружка, подача заявки, статусы, роли, документы и частые ошибки.', path: '/help' })
 </script>
 <template>
   <div class="max-w-6xl mx-auto px-4 py-16">

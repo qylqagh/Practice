@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 test('public pages SSR-first: first HTML contains content', async ({ request }) => {
-  const cases = [ ['/', 'WorkFlow'], ['/faq', 'Частые вопросы'], ['/help', 'Центр помощи'], ['/articles', 'Статьи'], ['/articles/kak-vybrat-kruzhok', 'Как выбрать'] ]
+  const cases = [ ['/', 'Интегратор детских кружков'], ['/faq', 'Частые вопросы'], ['/help', 'Центр помощи'], ['/articles', 'Статьи'], ['/articles/kak-vybrat-kruzhok', 'Как выбрать'] ]
   for (const [p, marker] of cases) { const r = await request.get(p); expect(r.status()).toBe(200); expect(await r.text()).toContain(marker) }
 })
 test('unique titles per page', async ({ request }) => {

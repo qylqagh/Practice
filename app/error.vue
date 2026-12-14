@@ -1,7 +1,7 @@
 <script setup>
 const props = defineProps({ error: Object })
 const is404 = computed(() => props.error?.statusCode === 404)
-useHead({ title: is404.value ? 'Страница не найдена | WorkFlow' : 'Ошибка | WorkFlow' })
+useHead({ title: is404.value ? 'Страница не найдена | Интегратор детских кружков' : 'Ошибка | Интегратор детских кружков' })
 </script>
 <template>
   <div class="min-h-screen bg-slate-900 text-white flex items-center justify-center p-4">

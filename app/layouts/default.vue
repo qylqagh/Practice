@@ -8,7 +8,7 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
 <template>
   <div class="min-h-screen bg-slate-50" :data-hydrated="hydrated">
     <header class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-50">
-      <div class="font-bold">🎯 WorkFlow</div>
+      <div class="font-bold">🎯 Интегратор детских кружков</div>
       <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="text-2xl">☰</button>
     </header>
     <div v-if="isMobileMenuOpen" class="md:hidden fixed inset-0 bg-slate-900 z-40 p-6">
@@ -31,7 +31,7 @@ const roleNames = { client: 'Клиент', operator: 'Оператор', agent:
     </div>
     <div class="flex">
       <aside class="hidden md:flex flex-col w-64 bg-slate-900 text-white fixed h-full p-6 overflow-y-auto">
-        <div class="text-xl font-bold mb-8">🎯 WorkFlow</div>
+        <div class="text-xl font-bold mb-8">🎯 Интегратор детских кружков</div>
         <nav class="flex flex-col gap-2">
           <NuxtLink to="/dashboard" class="px-4 py-3 rounded-lg hover:bg-slate-800">📊 Дашборд</NuxtLink>
           <NuxtLink to="/requests" class="px-4 py-3 rounded-lg hover:bg-slate-800">📋 Заявки</NuxtLink>

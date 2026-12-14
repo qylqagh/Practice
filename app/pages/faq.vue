@@ -2,7 +2,7 @@
 import FaqAccordion from '~/components/public/FaqAccordion.vue'
 import { FAQ } from '../../shared/content/articles'
 definePageMeta({ layout: 'public' })
-usePageSeo({ title: 'FAQ — частые вопросы о записи на кружки | WorkFlow', description: 'Ответы на частые вопросы: регистрация, добавление ребёнка, статусы заявок, роли и безопасность.', path: '/faq' })
+usePageSeo({ title: 'FAQ — частые вопросы о записи на кружки | Интегратор детских кружков', description: 'Ответы на частые вопросы: регистрация, добавление ребёнка, статусы заявок, роли и безопасность.', path: '/faq' })
 </script>
 <template>
   <div class="max-w-3xl mx-auto px-4 py-16">

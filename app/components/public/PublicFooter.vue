@@ -12,7 +12,7 @@ const sections = [
     <div class="h-px bg-gradient-to-r from-blue-600/70 via-violet-600/50 to-transparent"></div>
     <div class="w-full px-6 lg:px-12 py-12 flex flex-col md:flex-row md:items-start md:justify-between gap-10">
       <div class="md:w-72">
-        <NuxtLink to="/" class="inline-flex items-center gap-2 text-white font-bold text-lg mb-3">🎯 WorkFlow</NuxtLink>
+        <NuxtLink to="/" class="inline-flex items-center gap-2 text-white font-bold text-lg mb-3">🎯 Интегратор детских кружков</NuxtLink>
         <p class="text-sm leading-relaxed">Система записи детей на кружки: заявка, статус и ответ руководителя — в одном месте, без звонков и очередей.</p>
         <div class="flex flex-wrap gap-2 mt-5">
           <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full">заявки 24/7</span>
@@ -42,7 +42,7 @@ const sections = [
     </div>
     <div class="border-t border-slate-800">
       <div class="w-full px-6 lg:px-12 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <span>© 2026 WorkFlow. Все права защищены.</span>
+        <span>© 2026 Интегратор детских кружков. Все права защищены.</span>
         <span>Сделано с заботой о детях и родителях 💙</span>
       </div>
     </div>

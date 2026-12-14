@@ -4,7 +4,7 @@ definePageMeta({ layout: 'public' })
 const route = useRoute()
 const { data: article, error } = await useFetch<Article>('/api/articles/' + route.params.slug)
 if (error.value || !article.value) throw createError({ statusCode: 404, statusMessage: 'Статья не найдена', fatal: true })
-usePageSeo({ title: article.value.title + ' | WorkFlow', description: article.value.description, path: '/articles/' + article.value.slug, type: 'article', image: useRequestURL().origin + article.value.cover })
+usePageSeo({ title: article.value.title + ' | Интегратор детских кружков', description: article.value.description, path: '/articles/' + article.value.slug, type: 'article', image: useRequestURL().origin + article.value.cover })
 </script>
 <template>
   <article v-if="article" class="max-w-3xl mx-auto px-4 py-16">

@@ -6,7 +6,7 @@ export const usePageSeo = (opts: { title: string; description: string; path: str
   useSeoMeta({
     title: opts.title, description: opts.description,
     ogTitle: opts.title, ogDescription: opts.description, ogUrl: canonical, ogImage: image,
-    ogType: (opts.type || 'website') as any, ogSiteName: 'WorkFlow',
+    ogType: (opts.type || 'website') as any, ogSiteName: 'Интегратор детских кружков',
     twitterCard: 'summary_large_image', twitterTitle: opts.title, twitterDescription: opts.description, twitterImage: image,
   })
   useHead({ link: [{ rel: 'canonical', href: canonical }], htmlAttrs: { lang: 'ru' } })

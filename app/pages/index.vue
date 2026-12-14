@@ -3,7 +3,7 @@ import ArticleCard from '~/components/public/ArticleCard.vue'
 import { ARTICLES } from '../../shared/content/articles'
 definePageMeta({ layout: 'public' })
 const { user } = useSession()
-usePageSeo({ title: 'WorkFlow — запись детей на кружки онлайн', description: 'Подавайте заявки на кружки, отслеживайте статусы и получайте решения в одном месте. Прозрачные роли и безопасный доступ.', path: '/' })
+usePageSeo({ title: 'Интегратор детских кружков — запись детей на кружки онлайн', description: 'Подавайте заявки на кружки, отслеживайте статусы и получайте решения в одном месте. Прозрачные роли и безопасный доступ.', path: '/' })
 const features = [
   { icon: '📝', title: 'Заявка за минуту', desc: 'Имя ребёнка, кружок и направление — без бумаг и очередей.' },
   { icon: '🔄', title: 'Видно каждый шаг', desc: 'Заявка проходит путь от «Новая» до «Одобрена» — вы всегда знаете, что с ней.' },
@@ -35,7 +35,7 @@ const latest = ARTICLES.slice(0, 3)
     </section>
     <section class="border-t border-slate-200 bg-slate-50">
       <div class="max-w-6xl mx-auto px-4 py-20">
-        <h2 class="text-3xl font-bold text-slate-800 text-center mb-12">Почему WorkFlow</h2>
+        <h2 class="text-3xl font-bold text-slate-800 text-center mb-12">Почему Интегратор детских кружков</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div v-for="f in features" :key="f.title" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition text-center">
             <div class="text-4xl mb-4">{{ f.icon }}</div><h3 class="font-bold text-slate-800 mb-2">{{ f.title }}</h3><p class="text-sm text-slate-500">{{ f.desc }}</p>
