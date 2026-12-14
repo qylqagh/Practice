@@ -72,11 +72,18 @@ test('BUG-5 409 rollback keeps approved', async ({ page }) => {
   await page.getByTestId('search-input').fill(name)
   await page.getByTestId('request-card').first().getByRole('link').click()
   await page.waitForSelector('[data-hydrated="true"]', { timeout: 30000 })
+  const waitPatch = () => page.waitForResponse(r => r.url().includes('/api/requests/') && r.request().method() === 'PATCH', { timeout: 20000 })
+  let p = waitPatch()
   await page.getByTestId('status-select').selectOption('in_progress')
+  await p
   await expect(page.getByTestId('status-select')).toHaveValue('in_progress', { timeout: 20000 })
+  p = waitPatch()
   await page.getByTestId('status-select').selectOption('approved')
+  await p
   await expect(page.getByTestId('status-select')).toHaveValue('approved', { timeout: 20000 })
   page.on('dialog', d => d.accept())
+  p = waitPatch()
   await page.getByTestId('status-select').selectOption('rejected')
+  await p
   await expect(page.getByTestId('status-select')).toHaveValue('approved', { timeout: 20000 })
 })
