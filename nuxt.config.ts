@@ -1,4 +1,4 @@
-import { ARTICLES } from './shared/content/articles'
+﻿import { ARTICLES } from './shared/content/articles'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
@@ -21,3 +21,4 @@ export default defineNuxtConfig({
   },
   nitro: { prerender: { crawlLinks: false, routes: ['/', '/faq', '/help', '/articles', ...ARTICLES.map(a => '/articles/' + a.slug)] } },
 })
+

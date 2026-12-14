@@ -1,0 +1,8 @@
+﻿/* center header nav group regardless of brand/CTA width */
+header{position:relative;}
+header nav,header div:has(>a[href="/faq"]),header div:has(>a[href="/help"]){
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+}
+@media (max-width:900px){
+  header nav,header div:has(>a[href="/faq"]){position:static;transform:none;}
+}
