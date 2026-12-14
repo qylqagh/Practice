@@ -1,102 +1,83 @@
-# 🎯 WorkFlow — система записи детей на кружки
+# Интегратор детских кружков
 
-Full-stack приложение для подачи и обработки заявок на кружки: ролевая модель, прозрачные статусы, SLA, эскалации, вложения и адресные уведомления.
-
-![CI](https://github.com/qylqagh/Practice/actions/workflows/ci.yml/badge.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)
-![Nuxt](https://img.shields.io/badge/Nuxt-00DC82?logo=nuxt.js&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql&logoColor=white)
-![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+Информационная система записи детей в кружки по интересам. Родители подают заявки онлайн, операторы обрабатывают очередь и назначают исполнителей, руководители кружков работают со своими заявками, администраторы настраивают SLA и смотрят аналитику.
 
 ## Проблема
 
-Родители записывают детей на кружки через звонки и бумажные заявления без прозрачности статуса. Операторы обрабатывают заявки вручную, руководители кружков не видят свою загрузку, а сроки реакции никак не контролируются.
+Запись в кружки велась вручную: звонки, бумажные журналы, потерянные заявки, непрозрачные сроки и статус для родителя.
 
 ## Решение
 
-WorkFlow централизует процесс: родители подают заявку за минуту и видят каждый шаг; операторы обрабатывают и назначают исполнителей; руководители кружков работают со своими заявками; администраторы настраивают SLA и смотрят аналитику. Все права проверяются на сервере.
+Единая система с ролевой моделью и сквозным процессом: подача заявки → обработка и назначение → работа исполнителя → решение (одобрена / отклонена / эскалирована) → уведомления и аналитика. Статусы, сроки (SLA) и коммуникации (комментарии, вложения, уведомления) живут в одной карточке заявки.
 
 ## Стек
 
-**Frontend:** Nuxt 4, Vue 3, Pinia, Tailwind CSS, TypeScript
-**Backend:** Nitro, Prisma ORM, PostgreSQL
-**Тесты:** Vitest (unit/integration), Playwright (E2E)
-**Инфраструктура:** Docker Compose, GitHub Actions CI
-**SEO:** SSR-first, prerender, sitemap.xml, robots.txt, Open Graph
-
-## Архитектура
-
-```
-app/            клиент: pages, components, composables, features/<домен>, stores
-server/         Nitro: api (тонкие хендлеры), services (бизнес-правила), utils, middleware
-shared/         чистый TypeScript: types, utils (правила, SLA, вложения, схемы Zod)
-prisma/         схема, baseline-миграция, seed с демо-данными
-tests/          unit / integration / e2e
-docs/           ARCHITECTURE, TRADEOFFS, PERFORMANCE, BUGS, AI_USED, DEMO_SCENARIO
-```
-
-Правила зависимостей: UI → composables → API → services → prisma; shared не зависит от Vue/Nitro; кросс-feature связи только явными импортами. Подробности и диаграмма — в [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), компромиссы — в [docs/TRADEOFFS.md](./docs/TRADEOFFS.md).
+- Frontend: Nuxt 4 (Vue 3), TypeScript, Pinia, Tailwind CSS
+- Backend: Nitro API (серверные сервисы с бизнес-правилами)
+- БД: PostgreSQL + Prisma ORM
+- Тесты: Vitest (unit/integration), Playwright (E2E)
+- Инфраструктура: Docker Compose, GitHub Actions (CI)
 
 ## Быстрый старт
 
-```bash
-git clone https://github.com/qylqagh/Practice.git && cd Practice
-npm install
-cp .env.example .env   # заполнить DATABASE_URL
-npx prisma migrate deploy
-npx prisma db seed
-npm run dev            # http://localhost:3000
+### Docker (рекомендуется)
 ```
-
-Или одной командой с PostgreSQL в контейнере:
-
-```bash
 docker-compose up --build
 ```
+Миграции и демо-данные применяются автоматически. Откройте http://localhost:3000
+
+### Локально
+1. Node.js 22+, PostgreSQL 14+
+2. `npm install`
+3. Скопируйте `.env.example` в `.env` и заполните `DATABASE_URL`
+4. `npx prisma generate && npx prisma migrate deploy && npx prisma db seed`
+5. `npm run dev` → http://localhost:3000
 
 ## Демо-аккаунты
 
-Пароль = логин + `123` (например, `ivanov123`). Все данные вымышленные.
+Пароль каждого аккаунта = логин + 123 (например, ivanov123). Все данные вымышленные.
 
 | Логин | Роль |
 |---|---|
-| `ivanov`, `petrova`, `sidorov` | клиенты |
-| `operator` | оператор |
-| `agent1`, `agent2` | руководители кружков |
-| `agent3` | деактивированный сотрудник (вход запрещён) |
-| `admin` | администратор (SLA, аналитика, пользователи) |
+| ivanov, petrova, sidorov | клиенты (родители) |
+| operator | оператор службы записи |
+| agent1, agent2 | руководители кружков |
+| agent3 | деактивированный сотрудник (вход запрещён) |
+| admin | администратор |
 
-## Проверки
+## Возможности по ролям
 
-```bash
-npm run lint && npm run typecheck && npm test && npm run test:e2e && npm run perf
-```
+- **Клиент:** профиль детей, подача заявки, свои заявки и статусы, комментарии, уведомления.
+- **Оператор:** очередь с поиском, фильтрами и пагинацией (состояние в URL), назначение исполнителя, смена статусов с контролем допустимых переходов, эскалация с обязательной причиной, вложения (png/jpg/pdf, до 2 МБ, до 5 файлов).
+- **Руководитель кружка:** только назначенные ему заявки, работа со статусами.
+- **Администратор:** SLA по приоритетам, аналитика (статусы, соблюдение SLA, загрузка исполнителей), управление пользователями.
 
-44 unit/integration-теста и 17 E2E-сценариев (полный пользовательский путь, regression на каждый исправленный баг, SEO и hydration). Тот же набор выполняется в CI на каждом пуше.
+Сквозные механики: optimistic update с откатом и Undo, debounce-поиск с защитой от гонки запросов, skeleton/empty/error-состояния, адресные уведомления, SSR и SEO для публичных страниц, клавиатурная навигация и aria-атрибуты.
 
-## Performance
+## Архитектура
 
-SSR-first HTML публичных страниц, prerender, lazy-изображения с явными размерами, route-level code-splitting, приватные маршруты с no-store. Замеры до/после и budget — в [docs/PERFORMANCE.md](./docs/PERFORMANCE.md).
+- `app/` — клиент Nuxt: pages, components, composables, features/<домен>, stores
+- `server/` — Nitro: api (тонкие хендлеры), services (бизнес-правила и права), middleware, utils
+- `shared/` — чистый TypeScript: типы, правила переходов статусов, SLA, вложения, Zod-схемы
+- `prisma/` — схема, миграции, seed
+- `tests/` — unit, integration, e2e
+- `docs/` — документация проекта
 
-## Сложные места и как решались
+Права и бизнес-правила проверяются на сервере; UI их отражает, но защитой не является.
 
-- Hydration mismatch публичных страниц — явные импорты компонентов вместо авто-импорта из подпапок.
-- Гонка устаревших ответов поиска — sequence + AbortController.
-- Enum-миграции PostgreSQL — аддитивные значения + baseline-миграция вместо переписывания истории.
-- Двойная отправка комментариев — серверная идемпотентность по автор+текст+окно 10 секунд.
-История багов с root cause — в [docs/BUGS.md](./docs/BUGS.md).
+## Качество
 
-## AI-ассистирование
+- ESLint + TypeScript strict: `npm run lint`, `npm run typecheck`
+- 45 unit/integration-тестов: `npm test`
+- 17 E2E-сценариев (Playwright): `npm run test:e2e`, с автоочисткой тестовых данных
+- CI (`.github/workflows/ci.yml`) прогоняет весь набор на каждый пуш в main
 
-Разработка велась с AI-ассистентом: генерация boilerplate, черновиков документации и формулировок тестов. Все архитектурные решения, бизнес-правила и финальный код приняты и проверены автором; разделение ответственности — в [docs/AI_USED.md](./docs/AI_USED.md).
+## Документация
 
-## Документация и демо
-
-- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — слои, домены, ADR
-- [docs/TRADEOFFS.md](./docs/TRADEOFFS.md) — 10 компромиссов с обоснованием
-- [docs/PERFORMANCE.md](./docs/PERFORMANCE.md) — метрики и budget
-- [docs/DEMO_SCENARIO.md](./docs/DEMO_SCENARIO.md) — сценарий live-демо на 5 минут
-- Витрина проекта: https://qylqagh.github.io/Practice/
+- `docs/ARCHITECTURE.md` — слои, домены, архитектурные решения
+- `docs/TRADEOFFS.md` — компромиссы и их обоснование
+- `docs/PERFORMANCE.md` — метрики до/после оптимизаций
+- `docs/BUGS.md` — история багов: причина, фикс, регрессионный тест
 
 ## Лицензия
 
